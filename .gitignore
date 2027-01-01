@@ -1,0 +1,6 @@
+# Local build outputs and runtime logs
+/dist/
+*.log
+__pycache__/
+*.pyc
+*.obj

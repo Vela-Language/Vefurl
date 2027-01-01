@@ -1,0 +1,148 @@
+# Vefurl - an ultra-lightweight ZIP tool written in Vela.
+# No arguments (or a ZIP path) launches the graphical archive manager.
+# CLI: vefurl_cli.exe create/extract/list/test/info ...
+# The native C bridge (vefurl_zip.pyd) provides both the GUI and CLI backends.
+
+import _cabi
+import _sysio
+
+
+def dispatch(mod, cmd):
+    if cmd == "create" or cmd == "c" or cmd == "add":
+        if _cabi.call(mod, "cmd_external_candidate", 0, 0) == 1:
+            return _cabi.call(mod, "cmd_external", 0, 0)
+        return _cabi.call(mod, "cmd_create", 0, 0)
+    if cmd == "extract" or cmd == "x" or cmd == "unzip":
+        if _cabi.call(mod, "cmd_external_candidate", 0, 0) == 1:
+            return _cabi.call(mod, "cmd_external", 0, 0)
+        return _cabi.call(mod, "cmd_extract", 0, 0)
+    if cmd == "list" or cmd == "l" or cmd == "ls":
+        if _cabi.call(mod, "cmd_external_candidate", 0, 0) == 1:
+            return _cabi.call(mod, "cmd_external", 0, 0)
+        return _cabi.call(mod, "cmd_list", 0, 0)
+    if cmd == "test" or cmd == "t":
+        if _cabi.call(mod, "cmd_external_candidate", 0, 0) == 1:
+            return _cabi.call(mod, "cmd_external", 0, 0)
+        return _cabi.call(mod, "cmd_test", 0, 0)
+    if cmd == "info" or cmd == "i":
+        if _cabi.call(mod, "cmd_external_candidate", 0, 0) == 1:
+            return _cabi.call(mod, "cmd_external", 0, 0)
+        return _cabi.call(mod, "cmd_info", 0, 0)
+    if cmd == "help" or cmd == "-h" or cmd == "--help" or cmd == "/?":
+        return _cabi.call(mod, "cmd_help", 0, 0)
+    if cmd == "version" or cmd == "-v" or cmd == "--version":
+        return _cabi.call(mod, "cmd_version", 0, 0)
+    return -999
+
+
+def looks_like_path(s):
+    n = _sysio.byte_len(s)
+    if n == 0:
+        return 0
+    i = 0
+    while i < n:
+        b = _sysio.byte_at(s, i)
+        if b == 92 or b == 47 or b == 58:
+            return 1
+        i = i + 1
+    if n >= 4:
+        if _sysio.byte_at(s, n - 4) == 46:
+            b1 = _sysio.byte_at(s, n - 3)
+            b2 = _sysio.byte_at(s, n - 2)
+            b3 = _sysio.byte_at(s, n - 1)
+            if (b1 == 122 or b1 == 90) and (b2 == 105 or b2 == 73) and (b3 == 112 or b3 == 80):
+                return 1
+    return 0
+
+
+def gui_loop(mod):
+    rc = _cabi.call(mod, "gui_open", 0, 0)
+    if rc != 0:
+        return -1
+    alive = 1
+    alive = _cabi.call(mod, "gui_tick", 0, 0)
+    while alive == 0:
+        alive = _cabi.call(mod, "gui_tick", 0, 0)
+    _cabi.call(mod, "gui_close", 0, 0)
+    return 0
+
+
+def main():
+    mod = _cabi.load_pyd("python315.dll", "vefurl_zip.pyd", "PyInit_vefurl_zip")
+    if mod == 0:
+        return 0
+    argc = _sysio.argc()
+    if argc < 2:
+        if _cabi.call(mod, "is_gui_build", 0, 0) == 1:
+            gui_loop(mod)
+        else:
+            code = _cabi.call(mod, "cmd_help", 0, 0)
+            _cabi.call(mod, "finish", code, 0)
+        return 0
+    cmd = _sysio.argv_utf8(1)
+    if cmd == "--gui":
+        gui_loop(mod)
+        return 0
+    if cmd == "--gui-selftest":
+        code = _cabi.call(mod, "gui_selftest", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-rewrite":
+        code = _cabi.call(mod, "gui_selftest_rewrite", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-external":
+        code = _cabi.call(mod, "gui_selftest_external", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-password":
+        code = _cabi.call(mod, "gui_selftest_password", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-encrypt":
+        code = _cabi.call(mod, "gui_selftest_encrypt", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-edit":
+        code = _cabi.call(mod, "gui_selftest_edit", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-add":
+        code = _cabi.call(mod, "gui_selftest_add", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-textpreview":
+        code = _cabi.call(mod, "gui_selftest_textpreview", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-imagepreview":
+        code = _cabi.call(mod, "gui_selftest_imagepreview", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-quick":
+        code = _cabi.call(mod, "gui_selftest_quick", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-comment":
+        code = _cabi.call(mod, "gui_selftest_comment", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--gui-selftest-drag":
+        code = _cabi.call(mod, "gui_selftest_drag", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    if cmd == "--cli-help":
+        code = _cabi.call(mod, "cmd_help", 0, 0)
+        _cabi.call(mod, "finish", code, 0)
+        return 0
+    code = dispatch(mod, cmd)
+    if code == -999:
+        if looks_like_path(cmd):
+            gui_loop(mod)
+            return 0
+        code = _cabi.call(mod, "cmd_unknown", 0, 0)
+    _cabi.call(mod, "finish", code, 0)
+    return 0
+
+
+main()
